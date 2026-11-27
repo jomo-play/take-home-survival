@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>手取りサバイバル(仮)</title>
+  <meta name="description" content="日本の手取りで30日を乗り切る、3分の家計サバイバルゲーム。金額は公的統計にもとづく目安です。">
+  <meta property="og:title" content="手取りサバイバル(仮)">
+  <meta property="og:description" content="日本の手取りで30日を乗り切る、3分の家計サバイバルゲーム。">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="app" class="app">
+
+    <!-- タイトル -->
+    <section id="screen-title" class="screen active">
+      <p class="eyebrow">30日間の家計サバイバル</p>
+      <h1 class="logo">手取り<br>サバイバル</h1>
+      <p class="lead">給料日から次の給料日まで。<br>家賃、食費、急な出費。<br>お金と体力と気分、全部残せる?</p>
+      <button class="btn primary" id="btn-start">はじめる</button>
+      <p class="small muted">1プレイ約3分 / 金額は公的統計にもとづく目安</p>
+      <a class="small link" href="sources.html">データの出典</a>
+    </section>
+
+    <!-- 設定選び -->
+    <section id="screen-setup" class="screen">
+      <h2>だれとして暮らす?</h2>
+      <div id="setting-list" class="setting-list"></div>
+      <button class="btn ghost" id="btn-random">おまかせ(ランダム)</button>
+    </section>
+
+    <!-- 給与明細 -->
+    <section id="screen-payslip" class="screen">
+      <p class="eyebrow" id="payslip-name"></p>
+      <h2>今月の給与明細</h2>
+      <div class="payslip">
+        <div class="row gross"><span>額面(月給)</span><span id="ps-gross"></span></div>
+        <div id="ps-items"></div>
+        <div class="row take"><span>手取り</span><span id="ps-take"></span></div>
+      </div>
+      <p class="small muted" id="ps-note">社会保険料・税は料率からの概算です。実際の手取りは会社・自治体・年によって変わります。所得税は年額÷12の概算で、実際の毎月の天引きは月ごとに少し違います。保険料は等級(標準報酬月額)によって数百円前後ずれます。住民税は前年の所得がもとで、前年も同じ収入だった前提です。健康保険料率は全国平均9.9%で計算(都道府県で異なります)。残業代・賞与なし、扶養なし、40歳未満として計算。</p>
+      <button class="btn primary" id="btn-go">この手取りで30日を生きる</button>
+    </section>
+
+    <!-- ゲーム -->
+    <section id="screen-game" class="screen">
+      <div class="hud">
+        <div class="hud-top">
+          <span class="day" id="hud-day">1日目</span>
+          <span class="money" id="hud-money"></span>
+        </div>
+        <div class="meter"><span class="meter-label">体力</span><div class="bar"><i id="bar-health"></i></div><span class="meter-num" id="num-health"></span></div>
+        <div class="meter"><span class="meter-label">気分</span><div class="bar mood"><i id="bar-mood"></i></div><span class="meter-num" id="num-mood"></span></div>
+      </div>
+      <article class="card" id="card">
+        <p class="card-day" id="card-day"></p>
+        <h3 id="card-title"></h3>
+        <p id="card-text"></p>
+        <div id="card-choices" class="choices"></div>
+        <div id="card-result" class="card-result hidden">
+          <p id="result-text"></p>
+          <p id="result-delta" class="delta"></p>
+          <button class="btn primary" id="btn-next">次へ</button>
+        </div>
+      </article>
+      <p class="small muted center" id="progress"></p>
+    </section>
+
+    <!-- 結果 -->
+    <section id="screen-result" class="screen">
+      <p class="eyebrow" id="res-setting"></p>
+      <h2 class="grade" id="res-grade"></h2>
+      <p class="grade-sub" id="res-grade-sub"></p>
+      <p class="small muted">社会保険料・税は料率からの概算です。実際の手取りは会社・自治体・年によって変わります。</p>
+      <div class="stats">
+        <div><span class="k">月末の残高</span><span class="v" id="res-money"></span><span class="k" id="res-saved"></span></div>
+        <div><span class="k">体力</span><span class="v" id="res-health"></span></div>
+        <div><span class="k">気分</span><span class="v" id="res-mood"></span></div>
+      </div>
+      <div class="box">
+        <h4>今月の支出</h4>
+        <p id="res-spent"></p>
+        <p class="small muted" id="res-compare"></p>
+      </div>
+      <div class="box">
+        <h4>やり過ごしたこと</h4>
+        <ul id="res-skipped" class="skipped"></ul>
+      </div>
+      <a class="btn x" id="btn-share" target="_blank" rel="noopener">結果をXで共有</a>
+      <button class="btn primary" id="btn-retry">別の設定でもう一度</button>
+      <div class="ad-slot" aria-hidden="true">広告枠(予定地)</div>
+      <a class="small link" href="sources.html">データの出典と計算方法</a>
+    </section>
+
+  </main>
+  <footer class="footer small muted">
+    金額は公的統計・料率をもとにした目安で、個別の税額や家計を示すものではありません。 / <a href="sources.html">データの出典</a>
+  <p style="text-align:center;font-size:.85rem;margin:16px 0;opacity:.8">ほかのサイト → <a href="https://jomo-play.github.io/">jomo-play.github.io</a></p>
+</footer>
+
+  <script src="data/rates.js"></script>
+  <script src="data/costs.js"></script>
+  <script src="data/settings.js"></script>
+  <script src="data/events.js"></script>
+  <script src="js/tax.js"></script>
+  <script src="js/game.js"></script>
+<script data-goatcounter="https://jomo-play.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
