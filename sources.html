@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>データの出典 | 手取りサバイバル(仮)</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .item { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 8px 0; font-size: 13px; }
+    .item .top { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
+    .item .val { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .item .meta { color: var(--muted); font-size: 12px; margin-top: 4px; }
+    .item a { word-break: break-all; }
+  </style>
+</head>
+<body>
+  <main class="app src">
+    <a class="small" href="index.html">← ゲームにもどる</a>
+    <h1>データの出典と計算方法</h1>
+    <p class="small">確認日: <span id="checked"></span>。ゲーム内の金額には「統計」「目安」の印を付けています。</p>
+    <ul class="small">
+      <li><b>統計</b> … 公的統計の値そのまま、または割り算などで変換した値(計算式を記載)。</li>
+      <li><b>目安</b> … 公的統計がない、または取れていない金額。ゲーム上の仮定で、根拠を記載。</li>
+      <li>体力・気分の増減はゲームの演出で、統計ではありません。</li>
+      <li>表示している数字の一部は、各統計をもとにこのサイトが計算・加工したもので、各省庁等が公表した数字そのものではありません。</li>
+    </ul>
+
+    <h2>手取りの計算</h2>
+    <p class="small">額面の月給から、社会保険料(健康保険・子ども子育て支援金・厚生年金・雇用保険の本人負担)と、所得税・住民税の年額を12で割った額を引いた目安です。単純化のため、標準報酬月額=額面、賞与・残業代なし、扶養なし、40歳未満(介護保険なし)、前年と今年の収入は同じとしています。実際の税額は会社の源泉徴収・年末調整や自治体の計算で決まります。</p>
+    <div id="rates"></div>
+
+    <h2>給料・家賃・生活費・出来事の金額</h2>
+    <div id="costs"></div>
+
+    <p class="small muted">数字の誤りに気づいた方は、作者のXアカウントまでお知らせください。</p>
+    <a class="btn primary" href="index.html">ゲームにもどる</a>
+  </main>
+  <script src="data/rates.js"></script>
+  <script src="data/costs.js"></script>
+  <script>
+    (function () {
+      var T = window.THS;
+      function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+      function link(u) { return u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(u) + '</a>' : ""; }
+      document.getElementById("checked").textContent = T.rates.checked;
+
+      var r = T.rates, html = "";
+      ["healthInsurance", "childSupport", "pension", "employmentInsurance", "incomeTax", "residentTax"].forEach(function (key) {
+        var x = r[key];
+        var val = typeof x.value === "number" ? (Math.round(x.value * 10000) / 100) + "%" : "";
+        html += '<div class="item"><div class="top"><span>' + esc(x.label) + '</span><span class="val">' + val + '</span></div>'
+          + '<div class="meta">' + esc(x.year) + ' / ' + esc(x.source) + '<br>' + link(x.url) + (x.url2 ? "<br>" + link(x.url2) : "") + (x.url3 ? "<br>" + link(x.url3) : "") + (x.url4 ? "<br>" + link(x.url4) : "")
+          + (x.note ? '<br>' + esc(x.note) : "") + '</div></div>';
+      });
+      document.getElementById("rates").innerHTML = html;
+
+      html = "";
+      Object.keys(T.costs).forEach(function (key) {
+        var c = T.costs[key];
+        var unit = key === "min_wage" ? "円/時" : "円";
+        var v = (c.value < 0 ? "+" : "") + Math.abs(c.value).toLocaleString("ja-JP") + unit;
+        html += '<div class="item"><div class="top"><span>' + esc(c.label) + ' <em class="tag ' + (c.kind === "目安" ? "est" : "stat") + '">' + esc(c.kind) + '</em></span><span class="val">' + v + '</span></div>'
+          + '<div class="meta">' + (c.year ? esc(c.year) + " / " : "") + esc(c.source || "") + (c.url ? "<br>" + link(c.url) : "") + (c.url2 ? "<br>" + link(c.url2) : "")
+          + (c.note ? "<br>" + esc(c.note) : "") + '</div></div>';
+      });
+      document.getElementById("costs").innerHTML = html;
+    })();
+  </script>
+<script data-goatcounter="https://jomo-play.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
